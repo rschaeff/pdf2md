@@ -89,8 +89,11 @@ marker output:
 
 **Known Limitations of marker (minor):**
 - **Side-by-side tables**: Split into two separate tables (e.g., D6 FIRST NAME entries 1-3, then 4-6)
-  - Workaround: Manually merge or use `src/fix_split_tables.py` (in development)
-  - Impact: Low - affects name tables and similar, core stats are preserved
+  - **Root cause**: Marker correctly detects side-by-side columns as separate tables in PDF layout
+  - **Tested fix**: Increased table merge thresholds (`--horizontal_table_distance_threshold 75`, `--vertical_table_distance_threshold 50`) - **FAILED** - no improvement
+  - **Reason for failure**: These are physically separate tables in the PDF, not tables that need merging
+  - **Workaround**: Manually merge or use `src/fix_split_tables.py` (in development, detection logic needs debugging)
+  - **Impact**: Low - all data preserved, just reorganized differently. Affects name tables and similar reference content, core stats are perfectly preserved
 - **Stat box decorative borders**: Saved as separate images
   - Not an issue - stat text is already extracted to markdown
 
@@ -371,3 +374,60 @@ md_text = result.document.export_to_markdown()
 ```
 
 See `benchmarks/final_3way_comparison.md` for complete benchmark analysis.
+
+### Marker Parameter Tuning Tests
+
+**Objective:** Improve marker's handling of side-by-side D6 name tables that get split into two separate tables (entries 1-3, then 4-6).
+
+**Test 1: LLM-Assisted Table Processing** (BLOCKED)
+
+Attempted to enable `--use_llm` flag for semantic table understanding:
+
+```bash
+marker_single --use_llm --llm_service marker.services.claude.ClaudeService
+```
+
+**Result:** Configuration blocked by API key naming requirements
+- marker expects `claude_api_key` environment variable (not `ANTHROPIC_API_KEY`)
+- Similar issues with Gemini service (`gemini_api_key`)
+- No built-in Anthropic service that uses standard `ANTHROPIC_API_KEY`
+
+**Status:** Deferred - marker's default output already 95% perfect, LLM assistance not critical
+
+**Test 2: Table Merge Distance Thresholds** (FAILED)
+
+Hypothesis: Side-by-side tables aren't merging because detection thresholds are too tight.
+
+**Parameters tested:**
+```bash
+marker_single docs/DB_Rules_v2.pdf \
+  --output_dir outputs/marker_wider_tables \
+  --page_range "10-11" \
+  --horizontal_table_distance_threshold 75 \  # Default: 10
+  --vertical_table_distance_threshold 50      # Default: 20
+```
+
+**Test case:** Pages 10-11 containing D6 FIRST NAME tables split as:
+```markdown
+### **D6 FIRST NAME**
+- 1 Joruna
+- 2 Tym
+- 3 Halvelda
+
+### **D6 FIRST NAME**
+- 4 Garmander
+- 5 Verolun
+- 6 Lothar
+```
+
+**Result:** No improvement - output identical to default thresholds
+
+**Root cause:** These parameters control merging tables that marker identifies as separate table objects. In this case, the PDF layout has two physically separate side-by-side tables (columns). Marker correctly detects them as separate - the issue is semantic (we want them merged for human readability), not structural (marker's detection is accurate).
+
+**Conclusion:** Parameter tuning cannot solve side-by-side table splitting because it's a semantic understanding problem, not a detection threshold problem. The tables ARE separate in the PDF layout - marker is working correctly.
+
+**Solutions moving forward:**
+1. **Accept as-is**: All data preserved and searchable, just reorganized
+2. **Post-processing script**: Fix `src/fix_split_tables.py` detection logic
+3. **LLM post-processing**: Pass specific sections to Claude for semantic reformatting (e.g., "merge these D6 name tables")
+4. **Manual merge**: For small batches (5-10 PDFs), manually fix ~10-20 tables per PDF
