@@ -1,0 +1,131 @@
+{
+  "pdf_name": "Beastheart and Monstrous Companions - Color.pdf",
+  "total_pages": 48,
+  "annotated_pages": [
+    5,
+    24,
+    38
+  ],
+  "annotations": [
+    {
+      "page": 5,
+      "elements": [
+        {
+          "type": "body",
+          "description": "TODO: Describe the body text on this page",
+          "expected_in_markdown": true,
+          "notes": ""
+        },
+        {
+          "type": "table",
+          "description": "TODO: Describe any tables (or remove if none)",
+          "caption": "TODO: Table caption if present",
+          "expected_in_markdown": true,
+          "structure": {
+            "rows": 0,
+            "columns": 0
+          },
+          "notes": ""
+        },
+        {
+          "type": "sidebar",
+          "description": "TODO: Describe any sidebars/callouts (or remove if none)",
+          "expected_in_markdown": true,
+          "should_be_marked": true,
+          "notes": ""
+        }
+      ],
+      "layout": {
+        "multi_column": false,
+        "columns": 1,
+        "has_images": false,
+        "has_statblocks": false,
+        "complexity": "simple"
+      },
+      "validation_notes": {
+        "key_challenges": [],
+        "critical_elements": []
+      }
+    },
+    {
+      "page": 24,
+      "elements": [
+        {
+          "type": "body",
+          "description": "TODO: Describe the body text on this page",
+          "expected_in_markdown": true,
+          "notes": ""
+        },
+        {
+          "type": "table",
+          "description": "TODO: Describe any tables (or remove if none)",
+          "caption": "TODO: Table caption if present",
+          "expected_in_markdown": true,
+          "structure": {
+            "rows": 0,
+            "columns": 0
+          },
+          "notes": ""
+        },
+        {
+          "type": "sidebar",
+          "description": "TODO: Describe any sidebars/callouts (or remove if none)",
+          "expected_in_markdown": true,
+          "should_be_marked": true,
+          "notes": ""
+        }
+      ],
+      "layout": {
+        "multi_column": false,
+        "columns": 1,
+        "has_images": false,
+        "has_statblocks": false,
+        "complexity": "simple"
+      },
+      "validation_notes": {
+        "key_challenges": [],
+        "critical_elements": []
+      }
+    },
+    {
+      "page": 38,
+      "elements": [
+        {
+          "type": "body",
+          "description": "TODO: Describe the body text on this page",
+          "expected_in_markdown": true,
+          "notes": ""
+        },
+        {
+          "type": "table",
+          "description": "TODO: Describe any tables (or remove if none)",
+          "caption": "TODO: Table caption if present",
+          "expected_in_markdown": true,
+          "structure": {
+            "rows": 0,
+            "columns": 0
+          },
+          "notes": ""
+        },
+        {
+          "type": "sidebar",
+          "description": "TODO: Describe any sidebars/callouts (or remove if none)",
+          "expected_in_markdown": true,
+          "should_be_marked": true,
+          "notes": ""
+        }
+      ],
+      "layout": {
+        "multi_column": false,
+        "columns": 1,
+        "has_images": false,
+        "has_statblocks": false,
+        "complexity": "simple"
+      },
+      "validation_notes": {
+        "key_challenges": [],
+        "critical_elements": []
+      }
+    }
+  ]
+}

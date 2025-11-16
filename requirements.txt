@@ -1,0 +1,15 @@
+# PDF to Markdown conversion tools
+marker-pdf>=0.2.0
+pymupdf4llm>=0.0.1
+docling>=1.0.0
+
+# PDF processing utilities
+PyMuPDF>=1.23.0
+pdfplumber>=0.10.0
+
+# Validation and analysis
+anthropic>=0.18.0
+python-dotenv>=1.0.0
+
+# Data handling
+Pillow>=10.0.0

@@ -1,0 +1,47 @@
+Validating conversion...
+
+Validation Result:
+{
+  "scores": {
+    "body_text": 6,
+    "tables": 8,
+    "captions": "N/A",
+    "sidebars": 7,
+    "references": "N/A",
+    "layout": 5,
+    "structure": 8
+  },
+  "overall_score": 6.8,
+  "element_inventory": {
+    "tables_in_pdf": 2,
+    "tables_in_markdown": 2,
+    "sidebars_in_pdf": 1,
+    "sidebars_in_markdown": 1,
+    "multi_column": true,
+    "has_images": false,
+    "has_statblocks": true
+  },
+  "issues": [
+    "OCR errors throughout text (e.g., 'difcult' instead of 'difficult', 'Atack' instead of 'Attack', 'fes' instead of 'flies')",
+    "Layout confusion - the 'Beastheart' class description appears to be mixed content from different sections",
+    "Missing periods and spacing issues in body text",
+    "Some table content appears garbled or incomplete in the class features table",
+    "Multi-column layout not properly handled - text appears to jump between sections unexpectedly"
+  ],
+  "strengths": [
+    "Good preservation of main section headings with proper markdown formatting",
+    "Tables maintained structural integrity with proper markdown table syntax",
+    "Sidebar 'Bag of Rats' correctly identified and preserved",
+    "Bold text formatting preserved appropriately",
+    "List structures maintained where present"
+  ],
+  "suggestions": [
+    "Implement better OCR post-processing to fix common character recognition errors",
+    "Improve multi-column layout detection to maintain proper reading order",
+    "Add spell-checking or dictionary validation to catch obvious OCR mistakes",
+    "Better section boundary detection to prevent content mixing between different parts of the document",
+    "Implement better handling of complex stat blocks and class feature tables"
+  ],
+  "page_number": null,
+  "validation_timestamp": "2025-11-15T21:12:41.499621"
+}
