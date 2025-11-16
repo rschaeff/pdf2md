@@ -1,0 +1,290 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "D&D 5e Monster Stat Block",
+  "type": "object",
+  "required": ["name", "type", "armor_class", "hit_points", "speed", "ability_scores", "challenge_rating"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Monster name",
+      "example": "Abyssal Chimera"
+    },
+    "size": {
+      "type": "string",
+      "enum": ["Tiny", "Small", "Medium", "Large", "Huge", "Gargantuan"],
+      "example": "Large"
+    },
+    "type": {
+      "type": "string",
+      "description": "Creature type",
+      "example": "Fiend (Demon)"
+    },
+    "alignment": {
+      "type": "string",
+      "description": "Typical alignment",
+      "example": "Typically Chaotic Evil"
+    },
+    "armor_class": {
+      "type": "object",
+      "required": ["value"],
+      "properties": {
+        "value": {"type": "integer", "example": 15},
+        "source": {"type": "string", "example": "natural armor"}
+      }
+    },
+    "hit_points": {
+      "type": "object",
+      "required": ["average"],
+      "properties": {
+        "average": {"type": "integer", "example": 126},
+        "formula": {"type": "string", "example": "12d10 + 60"}
+      }
+    },
+    "speed": {
+      "type": "object",
+      "description": "Movement speeds in feet",
+      "properties": {
+        "walk": {"type": "integer", "example": 30},
+        "fly": {"type": "integer", "example": 60},
+        "swim": {"type": "integer"},
+        "climb": {"type": "integer"},
+        "burrow": {"type": "integer"},
+        "hover": {"type": "boolean", "default": false}
+      }
+    },
+    "ability_scores": {
+      "type": "object",
+      "required": ["str", "dex", "con", "int", "wis", "cha"],
+      "properties": {
+        "str": {"type": "object", "properties": {"score": {"type": "integer"}, "modifier": {"type": "integer"}}, "example": {"score": 21, "modifier": 5}},
+        "dex": {"type": "object", "properties": {"score": {"type": "integer"}, "modifier": {"type": "integer"}}, "example": {"score": 11, "modifier": 0}},
+        "con": {"type": "object", "properties": {"score": {"type": "integer"}, "modifier": {"type": "integer"}}, "example": {"score": 21, "modifier": 5}},
+        "int": {"type": "object", "properties": {"score": {"type": "integer"}, "modifier": {"type": "integer"}}, "example": {"score": 3, "modifier": -4}},
+        "wis": {"type": "object", "properties": {"score": {"type": "integer"}, "modifier": {"type": "integer"}}, "example": {"score": 16, "modifier": 3}},
+        "cha": {"type": "object", "properties": {"score": {"type": "integer"}, "modifier": {"type": "integer"}}, "example": {"score": 12, "modifier": 1}}
+      }
+    },
+    "saving_throws": {
+      "type": "object",
+      "description": "Saving throw bonuses",
+      "properties": {
+        "str": {"type": "integer"},
+        "dex": {"type": "integer", "example": 3},
+        "con": {"type": "integer", "example": 8},
+        "int": {"type": "integer"},
+        "wis": {"type": "integer", "example": 6},
+        "cha": {"type": "integer"}
+      }
+    },
+    "skills": {
+      "type": "object",
+      "description": "Skill bonuses",
+      "additionalProperties": {"type": "integer"},
+      "example": {"perception": 9}
+    },
+    "damage_resistances": {
+      "type": "array",
+      "items": {"type": "string"},
+      "example": ["cold", "fire", "lightning", "bludgeoning, piercing, and slashing from nonmagical attacks"]
+    },
+    "damage_immunities": {
+      "type": "array",
+      "items": {"type": "string"},
+      "example": ["poison"]
+    },
+    "damage_vulnerabilities": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "condition_immunities": {
+      "type": "array",
+      "items": {"type": "string"},
+      "example": ["poisoned"]
+    },
+    "senses": {
+      "type": "object",
+      "properties": {
+        "darkvision": {"type": "integer", "description": "Range in feet", "example": 120},
+        "blindsight": {"type": "integer"},
+        "tremorsense": {"type": "integer"},
+        "truesight": {"type": "integer"},
+        "passive_perception": {"type": "integer", "example": 19}
+      }
+    },
+    "languages": {
+      "type": "array",
+      "items": {"type": "string"},
+      "example": ["understands Abyssal and Draconic but can't speak"]
+    },
+    "challenge_rating": {
+      "type": "object",
+      "required": ["cr", "xp"],
+      "properties": {
+        "cr": {"type": "number", "example": 8},
+        "xp": {"type": "integer", "example": 3900}
+      }
+    },
+    "proficiency_bonus": {
+      "type": "integer",
+      "example": 3
+    },
+    "traits": {
+      "type": "array",
+      "description": "Special traits and passive abilities",
+      "items": {
+        "type": "object",
+        "required": ["name", "description"],
+        "properties": {
+          "name": {"type": "string", "example": "Magic Resistance"},
+          "description": {"type": "string", "example": "The abyssal chimera has advantage on saving throws against spells and other magical effects."}
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "description": "Actions available in combat",
+      "items": {
+        "type": "object",
+        "required": ["name", "description"],
+        "properties": {
+          "name": {"type": "string", "example": "Bite"},
+          "description": {"type": "string", "example": "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 12 (2d6 + 5) piercing damage."},
+          "attack_type": {"type": "string", "enum": ["melee_weapon", "ranged_weapon", "melee_spell", "ranged_spell", "save"]},
+          "to_hit": {"type": "integer", "description": "Attack bonus", "example": 8},
+          "reach": {"type": "integer", "description": "Reach in feet", "example": 5},
+          "range": {"type": "string", "description": "Range (e.g., '30/120 ft.')"},
+          "damage": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "average": {"type": "integer", "example": 12},
+                "formula": {"type": "string", "example": "2d6 + 5"},
+                "type": {"type": "string", "example": "piercing"}
+              }
+            }
+          },
+          "save_dc": {"type": "integer", "description": "Saving throw DC"},
+          "save_ability": {"type": "string", "enum": ["str", "dex", "con", "int", "wis", "cha"]},
+          "recharge": {"type": "string", "description": "Recharge condition", "example": "5-6"}
+        }
+      }
+    },
+    "bonus_actions": {
+      "type": "array",
+      "description": "Bonus actions available",
+      "items": {
+        "type": "object",
+        "required": ["name", "description"],
+        "properties": {
+          "name": {"type": "string"},
+          "description": {"type": "string"}
+        }
+      }
+    },
+    "reactions": {
+      "type": "array",
+      "description": "Reactions available",
+      "items": {
+        "type": "object",
+        "required": ["name", "description"],
+        "properties": {
+          "name": {"type": "string", "example": "Parry"},
+          "description": {"type": "string", "example": "The abyssal medusa adds 4 to its AC against one melee attack that would hit it."}
+        }
+      }
+    },
+    "legendary_actions": {
+      "type": "object",
+      "description": "Legendary actions (if any)",
+      "properties": {
+        "count": {"type": "integer", "description": "Number of legendary actions per round", "example": 3},
+        "description": {"type": "string", "description": "Rules text for legendary actions"},
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "description"],
+            "properties": {
+              "name": {"type": "string", "example": "Tail"},
+              "cost": {"type": "integer", "description": "Action cost", "example": 2},
+              "description": {"type": "string", "example": "The abyssal medusa makes one Tail attack."}
+            }
+          }
+        }
+      }
+    },
+    "lair_actions": {
+      "type": "object",
+      "description": "Lair actions (if creature has a lair)",
+      "properties": {
+        "description": {"type": "string", "description": "Lair description and rules"},
+        "initiative": {"type": "integer", "default": 20, "description": "Initiative count for lair actions"},
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["description"],
+            "properties": {
+              "description": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "regional_effects": {
+      "type": "object",
+      "description": "Regional effects around the creature's lair",
+      "properties": {
+        "description": {"type": "string"},
+        "effects": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    },
+    "spellcasting": {
+      "type": "object",
+      "description": "Spellcasting ability",
+      "properties": {
+        "ability": {"type": "string", "enum": ["int", "wis", "cha"], "example": "cha"},
+        "save_dc": {"type": "integer", "example": 19},
+        "spell_attack": {"type": "integer", "example": 11},
+        "components_required": {"type": "array", "items": {"type": "string", "enum": ["V", "S", "M"]}},
+        "spells": {
+          "type": "object",
+          "properties": {
+            "at_will": {"type": "array", "items": {"type": "string"}, "example": ["charm person", "detect magic", "eldritch blast (3 beams)"]},
+            "1_per_day": {"type": "array", "items": {"type": "string"}},
+            "2_per_day": {"type": "array", "items": {"type": "string"}},
+            "3_per_day": {"type": "array", "items": {"type": "string"}, "example": ["dispel magic", "major image", "mirror image"]},
+            "slots": {
+              "type": "object",
+              "description": "For full spellcasters",
+              "properties": {
+                "1st": {"type": "object", "properties": {"slots": {"type": "integer"}, "spells": {"type": "array", "items": {"type": "string"}}}},
+                "2nd": {"type": "object", "properties": {"slots": {"type": "integer"}, "spells": {"type": "array", "items": {"type": "string"}}}},
+                "3rd": {"type": "object", "properties": {"slots": {"type": "integer"}, "spells": {"type": "array", "items": {"type": "string"}}}},
+                "4th": {"type": "object", "properties": {"slots": {"type": "integer"}, "spells": {"type": "array", "items": {"type": "string"}}}},
+                "5th": {"type": "object", "properties": {"slots": {"type": "integer"}, "spells": {"type": "array", "items": {"type": "string"}}}},
+                "6th": {"type": "object", "properties": {"slots": {"type": "integer"}, "spells": {"type": "array", "items": {"type": "string"}}}},
+                "7th": {"type": "object", "properties": {"slots": {"type": "integer"}, "spells": {"type": "array", "items": {"type": "string"}}}},
+                "8th": {"type": "object", "properties": {"slots": {"type": "integer"}, "spells": {"type": "array", "items": {"type": "string"}}}},
+                "9th": {"type": "object", "properties": {"slots": {"type": "integer"}, "spells": {"type": "array", "items": {"type": "string"}}}}
+              }
+            }
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "description": "Source information",
+      "properties": {
+        "book": {"type": "string", "example": "Dragonix Deadly Denizens Volume I"},
+        "page": {"type": "integer"},
+        "url": {"type": "string"}
+      }
+    }
+  }
+}

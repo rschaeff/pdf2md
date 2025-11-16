@@ -252,18 +252,30 @@ All are TTRPG documents chosen for complex layouts (multi-column, stat blocks, s
 
 ## Key Files
 
+### Conversion Tools
 - **src/convert_marker.py**: marker-pdf wrapper (primary tool for TTRPGs)
 - **src/convert_pymupdf4llm.py**: pymupdf4llm wrapper (not recommended for TTRPGs)
 - **src/convert_docling.py**: docling wrapper (deprecated)
 - **src/run_all_conversions.py**: Batch runner for all approaches
+
+### Structured Data Extraction (Phase 2)
+- **src/parse_5e_statblock.py**: Parse 5e monster stat blocks from marker markdown → JSON (9.5/10 quality, 100% ability scores)
+- **src/parse_5e_items.py**: Parse 5e magic items from marker markdown → JSON (7.5/10 quality, 88% type/rarity extraction)
+- **schemas/5e_statblock_schema.json**: JSON Schema for 5e monsters
+- **schemas/5e_statblock_schema.sql**: PostgreSQL schema for 5e monsters (hybrid JSONB approach)
+- **PARSING_RESULTS.md**: Complete parsing quality analysis
+
+### Validation Tools
 - **src/create_ground_truth.py**: Generate annotation templates
 - **src/agentic_validator.py**: Claude vision-based validator
 - **src/batch_validate.py**: Batch validation runner
 - **src/benchmark.py**: Structural validation (non-agentic)
+- **evaluation_criteria.md**: Complete scoring methodology
+
+### Utilities
 - **src/ocr_stat_boxes.py**: OCR stat box images (rarely needed - marker extracts most as text)
 - **src/fix_split_tables.py**: Fix side-by-side D6 tables split by marker (in development)
 - **src/cleanup_unicode.py**: Clean up Unicode encoding issues
-- **evaluation_criteria.md**: Complete scoring methodology
 
 ## Development Principles
 
@@ -431,3 +443,187 @@ marker_single docs/DB_Rules_v2.pdf \
 2. **Post-processing script**: Fix `src/fix_split_tables.py` detection logic
 3. **LLM post-processing**: Pass specific sections to Claude for semantic reformatting (e.g., "merge these D6 name tables")
 4. **Manual merge**: For small batches (5-10 PDFs), manually fix ~10-20 tables per PDF
+
+## Structured Data Extraction (Phase 2)
+
+After converting PDFs to markdown with marker-pdf, we built regex-based parsers to extract structured JSON data. Results show marker's output is clean enough for high-quality automated extraction.
+
+### Stat Block Parsing (src/parse_5e_statblock.py)
+
+**Source:** Dragonix Deadly Denizens (368 pages) → 192 stat blocks extracted
+
+**Quality Metrics:**
+- ✅ **Name, Size/Type, AC, HP:** 100% (192/192)
+- ✅ **Ability Scores:** 100% (192/192) - after handling 3 markdown formats
+- ✅ **Actions:** 98% (188/192)
+- ✅ **Saving Throws/Skills:** 100% (192/192)
+- ✅ **Legendary Actions:** 44% (85/192) - *correct*, only legendary monsters have these
+
+**Overall Score: 9.5/10** - Production ready for SQL import
+
+**Key Insight:** marker produces 3 different ability score formats depending on PDF layout:
+1. Markdown table: `| STR | DEX | CON |`
+2. Inline bold: `**STR DEX CON INT WIS CHA** 18 (+4) 14 (+2)...`
+3. Separated STR: `*STR* **DEX CON INT WIS CHA** 10 (+0)...`
+
+Parser handles all three formats sequentially, achieving 100% extraction.
+
+### Magic Item Parsing (src/parse_5e_items.py)
+
+**Source:** Vault of Magic (11,856 lines) → 625 items extracted
+
+**Quality Metrics:**
+- ✅ **Name:** 100% (625/625)
+- ✅ **Type/Category/Rarity:** 88.2% (551/625)
+- ✅ **Attunement:** 45.9% (287/625) - *correct*, most items don't require it
+- ✅ **Description:** 99.7% (623/625)
+
+**Overall Score: 7.5/10** - Good baseline, LLM post-processing recommended for edge cases
+
+**Challenges:**
+1. **Fabled items** have dual structure: lore section (`# CAPS`) + mechanics (`#### Title Case`)
+2. **Type lines** can appear 10-30 lines after header (vs immediately for stat blocks)
+3. **74 unknown items** (11.8%) - likely TOC/chapter headers getting picked up as items
+4. **Description boundaries** - some bleed into appendix or next item
+
+**Rarity Distribution:**
+- Rare: 30.2%, Uncommon: 26.7%, Common: 12.5%, Very Rare: 10.7%
+- **Fabled: 3.5%** (22 scaling items with level-based progression)
+- Legendary: 4.5%, Unknown: 11.8%
+
+### Parsing Workflow
+
+```bash
+# Parse stat blocks from Dragonix markdown
+python src/parse_5e_statblock.py outputs/marker/Dragonix/Dragonix.md
+# Creates data/monsters/*.json (192 files, 711 KB)
+
+# Parse magic items from Vault of Magic markdown
+python src/parse_5e_items.py outputs/marker/VaultOfMagic-5E/VaultOfMagic-5E.md
+# Creates data/items/*.json (625 files, 987 KB)
+```
+
+### Next Steps for Parsing
+
+1. **Stat blocks:** Ready for PostgreSQL import using `schemas/5e_statblock_schema.sql`
+2. **Magic items:** Add TOC/header filters to reduce unknown items from 74 to ~20-30
+3. **Optional LLM cleanup:** Use Claude to extract type lines from lore-heavy items
+4. **Schema alignment:** Consider aligning magic item output with similar schema structure
+
+See `PARSING_RESULTS.md` for complete analysis.
+
+## LLM Integration Analysis
+
+### What marker's `--use_llm` Flag Could Improve
+
+marker-pdf has an experimental `--use_llm` flag for semantic understanding of document structure. We couldn't test it (blocked by API key naming), but here's what it might change:
+
+#### 1. Side-by-Side Table Merging (Current Issue)
+**Problem:** D6 name tables split into two separate tables:
+```markdown
+### D6 FIRST NAME
+- 1 Joruna
+- 2 Tym
+- 3 Halvelda
+
+### D6 FIRST NAME
+- 4 Garmander
+- 5 Verolun
+- 6 Lothar
+```
+
+**What LLM could do:** Recognize these are semantically the same table and merge them
+**Current workaround:** Accept as-is (all data preserved) or post-process with Claude
+**Impact if fixed:** Medium - affects ~10-20 tables per PDF, all data is preserved just reorganized
+
+#### 2. Broken Table Reconstruction (1156 instances in VaultOfMagic)
+**Problem:** Some item lookup tables rendered as single long lines:
+```markdown
+# MAGIC ITEMS TABLE 21 d100 Magic Item 01–10 Oil of sharpness 11–12 Feather token...
+```
+
+**What LLM could do:** Reconstruct table structure from inline text
+**Current workaround:** Tables are unreadable, require manual fixing or regex post-processing
+**Impact if fixed:** High - 1156 broken tables would become properly formatted
+
+#### 3. Fabled Item Boundary Detection
+**Problem:** Items with dual headers confuse parser (74 unknown items = 11.8%):
+```markdown
+# WANDERER'S BOOK
+*Lore section with backstory...*
+
+#### Wanderer's Book
+*Wondrous item, fabled (requires attunement)*
+```
+
+**What LLM could do:** Understand these are parts of same item, not separate entries
+**Current workaround:** Parser stops at `####` boundary, missing mechanics section
+**Impact if fixed:** Low-Medium - reduces unknown items from 74 to ~20-30
+
+#### 4. Type Line Extraction from Lore
+**Problem:** Type lines buried in narrative text (11.8% items missing type/rarity):
+```markdown
+# Magic Ring
+The ancient wizard crafted this *ring, rare (requires attunement)*
+to protect against fire...
+```
+
+**What LLM could do:** Extract structured metadata from unstructured narrative
+**Current workaround:** Regex searches first 30 lines, misses deeply embedded type lines
+**Impact if fixed:** Medium - improves type/rarity extraction from 88% to ~95%
+
+#### 5. Item Description Boundaries
+**Problem:** Some items bleed into appendix or next item:
+```markdown
+17th level. ...transforms into arctic dire wolf...
+
+This appendix contains tables for randomly distributing magic items...
+```
+
+**What LLM could do:** Detect semantic end of item even without clear markdown boundary
+**Current workaround:** Descriptions include unrelated text
+**Impact if fixed:** Low - affects <5% of items, descriptions still usable
+
+### Trade-Off Analysis
+
+| Aspect | No LLM (Current) | With LLM |
+|--------|------------------|----------|
+| **Speed** | ~18 sec/page | ~30-60 sec/page (estimate) |
+| **Cost** | $0 | ~$0.10-0.30 per PDF (vision API calls) |
+| **Quality: Stat blocks** | 9.5/10 | 9.5-9.8/10 (marginal) |
+| **Quality: Magic items** | 7.5/10 | 8.5-9.0/10 (significant) |
+| **Quality: Tables** | 6.0/10 (1156 broken) | 9.0/10 (estimate) |
+| **Setup complexity** | Simple | Requires API key configuration |
+
+### Recommendation: Hybrid Approach
+
+**Current optimal workflow:**
+1. **Use marker without LLM** for initial conversion (~18 sec/page, free)
+2. **Regex parsing** for stat blocks (9.5/10 quality, sufficient)
+3. **Regex parsing** for magic items baseline (7.5/10 quality)
+4. **Claude post-processing** for specific problem areas:
+   - Merge split D6 tables (known locations)
+   - Fix broken item lookup tables (1156 instances)
+   - Extract type lines from unknown items (74 items)
+   - Clean description boundaries
+
+**Why this is better than marker LLM mode:**
+- **Targeted:** Only use LLM on actual problem areas, not every page
+- **Cost-effective:** ~74 items × $0.01 = $0.74 vs entire PDF × $0.10-0.30
+- **Faster:** Bulk conversion remains fast, only slow down for edge cases
+- **More control:** Can iterate on prompts for specific issues
+- **Better results:** Can use stronger models (Opus) for hard cases vs marker's default
+
+**When marker LLM mode might be worth it:**
+- PDFs with >50% broken tables (VaultOfMagic has many)
+- When converting hundreds of similar PDFs (setup cost amortized)
+- When table quality is critical and manual/post-processing isn't feasible
+
+### Current Blocker
+
+marker expects `claude_api_key` environment variable (non-standard), not `ANTHROPIC_API_KEY`. Would need to either:
+1. Fork marker and modify API key handling
+2. Set `export claude_api_key=$ANTHROPIC_API_KEY`
+3. Wait for marker to support standard env vars
+
+Given our hybrid approach works well (9.5/10 for stat blocks, 7.5/10 for items with clear path to 9.0/10), pursuing marker LLM mode is **low priority**.

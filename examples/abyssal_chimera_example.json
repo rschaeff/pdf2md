@@ -1,0 +1,138 @@
+{
+  "name": "Abyssal Chimera",
+  "size": "Large",
+  "type": "Fiend (Demon)",
+  "alignment": "Typically Chaotic Evil",
+  "armor_class": {
+    "value": 15,
+    "source": "natural armor"
+  },
+  "hit_points": {
+    "average": 126,
+    "formula": "12d10 + 60"
+  },
+  "speed": {
+    "walk": 30,
+    "fly": 60,
+    "hover": false
+  },
+  "ability_scores": {
+    "str": {"score": 21, "modifier": 5},
+    "dex": {"score": 11, "modifier": 0},
+    "con": {"score": 21, "modifier": 5},
+    "int": {"score": 3, "modifier": -4},
+    "wis": {"score": 16, "modifier": 3},
+    "cha": {"score": 12, "modifier": 1}
+  },
+  "saving_throws": {
+    "dex": 3,
+    "con": 8,
+    "wis": 6
+  },
+  "skills": {
+    "perception": 9
+  },
+  "damage_resistances": [
+    "cold",
+    "fire",
+    "lightning",
+    "bludgeoning, piercing, and slashing from nonmagical attacks"
+  ],
+  "damage_immunities": [
+    "poison"
+  ],
+  "condition_immunities": [
+    "poisoned"
+  ],
+  "senses": {
+    "darkvision": 120,
+    "passive_perception": 19
+  },
+  "languages": [
+    "understands Abyssal and Draconic but can't speak"
+  ],
+  "challenge_rating": {
+    "cr": 8,
+    "xp": 3900
+  },
+  "proficiency_bonus": 3,
+  "traits": [
+    {
+      "name": "Magic Resistance",
+      "description": "The abyssal chimera has advantage on saving throws against spells and other magical effects."
+    }
+  ],
+  "actions": [
+    {
+      "name": "Multiattack",
+      "description": "The abyssal chimera makes one Bite, one Horns attack, and one Claws attack. When its Abyssal Fire Breath is available, it can use the breath in place of its Bite or Horns attack.",
+      "attack_type": "other"
+    },
+    {
+      "name": "Bite",
+      "description": "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 12 (2d6 + 5) piercing damage.",
+      "attack_type": "melee_weapon",
+      "to_hit": 8,
+      "reach": 5,
+      "damage": [
+        {
+          "average": 12,
+          "formula": "2d6 + 5",
+          "type": "piercing"
+        }
+      ]
+    },
+    {
+      "name": "Horns",
+      "description": "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 11 (1d12 + 5) bludgeoning damage.",
+      "attack_type": "melee_weapon",
+      "to_hit": 8,
+      "reach": 5,
+      "damage": [
+        {
+          "average": 11,
+          "formula": "1d12 + 5",
+          "type": "bludgeoning"
+        }
+      ]
+    },
+    {
+      "name": "Claws",
+      "description": "Melee Weapon Attack: +8 to hit, reach 5 ft., one target. Hit: 12 (2d6 + 5) slashing damage.",
+      "attack_type": "melee_weapon",
+      "to_hit": 8,
+      "reach": 5,
+      "damage": [
+        {
+          "average": 12,
+          "formula": "2d6 + 5",
+          "type": "slashing"
+        }
+      ]
+    },
+    {
+      "name": "Abyssal Fire Breath",
+      "description": "The dragon head exhales abyssal fire in a 15-foot cone. Each creature in that area must make a DC 16 Dexterity saving throw, taking 18 (4d8) fire damage and 18 (4d8) necrotic damage on a failed save, or half as much damage on a successful one.",
+      "attack_type": "save",
+      "save_dc": 16,
+      "save_ability": "dex",
+      "recharge": "5-6",
+      "damage": [
+        {
+          "average": 18,
+          "formula": "4d8",
+          "type": "fire"
+        },
+        {
+          "average": 18,
+          "formula": "4d8",
+          "type": "necrotic"
+        }
+      ]
+    }
+  ],
+  "source": {
+    "book": "Dragonix Deadly Denizens Volume I",
+    "page": null
+  }
+}
